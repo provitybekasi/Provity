@@ -25,9 +25,11 @@ function extract(tr,db,res){if(!tr)throw Error('Sheet PROJECT_TRACKER tidak dite
 function notice(msg,error=false){$('notice').textContent=msg;$('notice').classList.remove('hidden');$('notice').classList.toggle('error',error)}$('uploadBtn').onclick=()=>$('file').click();$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;$('uploadBtn').disabled=true;notice('Membaca Excel…');try{let wb=await xlsx(await f.arrayBuffer());let next=extract(await wb.sheet('PROJECT_TRACKER'),await wb.sheet('DASHBOARD'),await wb.sheet('RESUME'));DATA=next;selected='';page=0;['am','as','pr','status','storeSearch','projectSearch','storeStatus'].forEach(id=>$(id).value='');init();notice('Berhasil · '+num(DATA.rows.length)+' toko')}catch(e){notice('Gagal: '+e.message,true)}finally{$('uploadBtn').disabled=false;$('file').value=''}};init();menu('overview');
 
 // ===== AUTO-SYNC DATA DARI GITHUB =====
-// File Excel harus berada di ROOT repository pada branch main.
+// File Excel harus berada satu folder dengan HTML di GitHub Pages.
 // Ejaan ekstensi yang benar adalah .xlsx (bukan .xlxs).
-const GITHUB_EXCEL_URL = 'https://raw.githubusercontent.com/andikaprasetyo462-prog/Provity/main/PROJECT%20TRACKER%20CABANG.xlsx';
+const GITHUB_EXCEL_URL = location.protocol === 'file:'
+  ? 'https://raw.githubusercontent.com/provitybekasi-prog/Provity/main/PROJECT%20TRACKER%20CABANG.xlsx'
+  : new URL('./'+encodeURIComponent('PROJECT TRACKER CABANG.xlsx'), document.baseURI).href;
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 let githubSyncBusy = false, lastGithubSync = null;
 
